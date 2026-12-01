@@ -22,3 +22,5 @@ go.work
 .vscode
 start.ps1
 *.exe
+# Build artifacts
+go_boilerplate.exe
