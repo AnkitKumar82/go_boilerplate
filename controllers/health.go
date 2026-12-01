@@ -2,22 +2,29 @@ package controllers
 
 import (
 	"encoding/json"
-	"log"
 	"net/http"
 )
 
 func HealthGet(w http.ResponseWriter, req *http.Request) {
+	// Return 405 for unsupported methods
+	if req.Method != "GET" {
+		w.WriteHeader(http.StatusMethodNotAllowed)
+		return
+	}
+
 	type HealthCheck struct {
-		Message string `json:"message"`
+		Status string `json:"status"`
 	}
 
 	healthCheckResponse := HealthCheck{
-		Message: "health check successfull",
+		Status: "ok",
 	}
 
+	w.Header().Set("Content-Type", "application/json")
 	jsonData, err := json.Marshal(healthCheckResponse)
 	if err != nil {
-		log.Fatal(err)
+		w.WriteHeader(http.StatusInternalServerError)
+		return
 	}
 
 	w.Write(jsonData)
