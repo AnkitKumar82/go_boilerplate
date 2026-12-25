@@ -10,5 +10,5 @@ type Route struct {
 }
 
 func InitialzeControllers(mux *http.ServeMux) {
-	mux.Handle("/health", LoggingMiddleware(CustomHeaderMiddleware(http.HandlerFunc(HealthGet))))
+	mux.Handle("/health", RequestIDMiddleware(LoggingMiddleware(CustomHeaderMiddleware(http.HandlerFunc(HealthGet)))))
 }
