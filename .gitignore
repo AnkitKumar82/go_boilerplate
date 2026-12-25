@@ -22,3 +22,8 @@ go.work
 .vscode
 start.ps1
 *.exe
+
+# Local environment and sensitive material
+.env
+.env.*
+secrets
