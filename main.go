@@ -1,35 +1,41 @@
 package main
 
 import (
+	"errors"
 	"fmt"
 	"log"
 	"net/http"
 	"os"
+	"strconv"
+	"strings"
 
 	"github.com/AnkitKumar82/go_boilerplate/controllers"
 )
 
-// normalizePort normalizes the port value to ensure it's in the correct format for http.Server.Addr
-// It accepts both "8080" and ":8080" formats and returns ":8080" as default when empty
+// normalizePort accepts a decimal port with an optional leading colon and
+// returns an address for http.Server. Only an empty value defaults to :8080.
 func normalizePort(port string) (string, error) {
 	if port == "" {
 		return ":8080", nil
 	}
 
-	// If port already starts with ":", return as-is
-	if port[0] == ':' {
-		return port, nil
+	digits := strings.TrimPrefix(port, ":")
+	n, err := strconv.ParseUint(digits, 10, 16)
+	if errors.Is(err, strconv.ErrSyntax) {
+		return "", fmt.Errorf("invalid port %q: expected decimal digits after an optional colon", port)
+	}
+	if err != nil || n == 0 {
+		return "", fmt.Errorf("port %q must be between 1 and 65535", port)
 	}
 
-	// Otherwise prepend ":" to make it a valid address format
-	return ":" + port, nil
+	return ":" + digits, nil
 }
 
 func main() {
 	fmt.Println("Initializing server...")
 
 	port := os.Getenv("PORT")
-	
+
 	normalizedPort, err := normalizePort(port)
 	if err != nil {
 		log.Fatalf("Failed to normalize port: %v", err)
